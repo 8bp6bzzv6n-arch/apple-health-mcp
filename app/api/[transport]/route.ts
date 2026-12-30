@@ -9,6 +9,7 @@ import { listWorkouts } from "@/lib/tools/list-workouts";
 import { queryEvents } from "@/lib/tools/query-events";
 import { latestSnapshot } from "@/lib/tools/latest-snapshot";
 import { healthSql } from "@/lib/tools/health-sql";
+import { workoutSplits } from "@/lib/tools/workout-splits";
 
 export const maxDuration = 60;
 
@@ -31,6 +32,11 @@ const handler = createMcpHandler((server) => {
     { title: "List workouts", description: "List workouts in a date range, optionally filtered by type.",
       inputSchema: { start: z.string(), end: z.string(), type: z.string().optional() } },
     async (a) => ok(await listWorkouts(getDb(), a)));
+
+  server.registerTool("workout_splits",
+    { title: "Kilometre splits", description: "Per-kilometre pace, elevation gain/loss, heart rate, energy, cadence and running dynamics (stride length, vertical oscillation, ground contact time, power) for one workout, plus weather, effort and heart rate recovery. Get the id from list_workouts.",
+      inputSchema: { id: z.string() } },
+    async (a) => ok(await workoutSplits(getDb(), a)));
 
   server.registerTool("query_events",
     { title: "Query health events", description: "Query long-tail data: ecg, stateOfMind, symptoms, medications, cycleTracking, heartRateNotifications.",
